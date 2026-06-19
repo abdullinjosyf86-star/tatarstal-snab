@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Татарсталь — Снабжение</title>
+<style>
+  :root {
+    --dark: #1A1A2E;
+    --orange: #F5A623;
+    --orange2: #d4891a;
+    --white: #fff;
+    --gray: #F1EFE8;
+    --gray2: #D3D1C7;
+    --gray3: #888780;
+    --text: #1A1A2E;
+    --green: #27500A;
+    --green-bg: #EAF3DE;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --blue-bg: #E6F1FB;
+    --blue: #185FA5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Arial', sans-serif;
+    background: #f0ede6;
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--dark);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: var(--orange);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: var(--dark);
+    flex-shrink: 0;
+  }
+  .header-title { color: var(--white); font-size: 15px; font-weight: 700; line-height: 1.2; }
+  .header-sub { color: var(--gray3); font-size: 11px; margin-top: 2px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--dark);
+    border-top: 1px solid #2e2e4a;
+    overflow-x: auto;
+  }
+  .tab {
+    flex: 1; min-width: 100px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 12px; font-weight: 600;
+    color: var(--gray3);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--orange); border-bottom-color: var(--orange); }
+  .tab:hover:not(.active) { color: var(--gray2); }
+
+  /* MAIN */
+  .main { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 0.5px solid var(--gray2);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--gray3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span { font-size: 16px; }
+
+  /* FORM FIELDS */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px; font-weight: 600;
+    color: var(--gray3);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--gray2);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.15);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* BADGE STATUS */
+  .status-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--gray2);
+    background: var(--white);
+    color: var(--gray3);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .status-btn.selected-new     { background: var(--blue-bg);  border-color: var(--blue);   color: var(--blue); }
+  .status-btn.selected-process { background: #FAEEDA;         border-color: #BA7517;        color: #BA7517; }
+  .status-btn.selected-done    { background: var(--green-bg); border-color: var(--green);   color: var(--green); }
+
+  /* SUBMIT BTN */
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: var(--orange);
+    color: var(--dark);
+    border: none;
+    border-radius: 10px;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+  .btn-submit:hover { background: var(--orange2); }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { background: var(--gray2); color: var(--gray3); cursor: not-allowed; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--dark); color: var(--white);
+    padding: 12px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    transition: transform 0.3s ease;
+    z-index: 999; white-space: nowrap;
+    border-left: 4px solid var(--orange);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { border-left-color: #E24B4A; }
+
+  /* WEBHOOK CONFIG */
+  .webhook-section {
+    background: var(--dark);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .webhook-section label { color: var(--gray2); }
+  .webhook-section input {
+    background: #2e2e4a;
+    border-color: #444;
+    color: var(--white);
+  }
+  .webhook-section input:focus { border-color: var(--orange); }
+  .webhook-hint {
+    font-size: 11px; color: var(--gray3);
+    margin-top: 6px; line-height: 1.5;
+  }
+  .webhook-hint a { color: var(--orange); text-decoration: none; }
+
+  /* ИСТОРИЯ */
+  .history-item {
+    background: var(--white);
+    border-radius: 10px;
+    border: 0.5px solid var(--gray2);
+    padding: 14px;
+    margin-bottom: 8px;
+  }
+  .history-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .history-name { font-size: 14px; font-weight: 700; }
+  .history-sum { font-size: 14px; font-weight: 700; color: var(--orange); }
+  .history-meta { font-size: 12px; color: var(--gray3); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 600;
+    margin-top: 6px;
+  }
+  .badge-new     { background: var(--blue-bg);  color: var(--blue); }
+  .badge-process { background: #FAEEDA;         color: #BA7517; }
+  .badge-done    { background: var(--green-bg); color: var(--green); }
+  .badge-sup     { background: var(--gray); color: var(--gray3); }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--gray3); font-size: 13px;
+  }
+  .empty-state .icon { font-size: 32px; margin-bottom: 10px; }
+
+  /* НАСТРОЙКИ */
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--gray);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 14px; font-weight: 600; }
+  .setting-sub { font-size: 12px; color: var(--gray3); margin-top: 2px; }
+  .toggle {
+    width: 44px; height: 24px;
+    background: var(--gray2);
+    border-radius: 12px;
+    position: relative; cursor: pointer;
+    transition: background 0.2s; flex-shrink: 0;
+  }
+  .toggle.on { background: var(--orange); }
+  .toggle::after {
+    content: '';
+    position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    background: white; border-radius: 50%;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 23px; }
+
+  .divider { height: 1px; background: var(--gray); margin: 8px 0; }
+
+  /* НОМЕР ЗАЯВКИ */
+  .zav-number {
+    background: var(--dark);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--orange);
+    font-size: 13px; font-weight: 700;
+    display: inline-block;
+    margin-bottom: 14px;
+    font-family: monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">ТС</div>
+  <div>
+    <div class="header-title">Татарсталь</div>
+    <div class="header-sub">Отдел снабжения · Сварочный цех</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('zayavka')">📋 Заявка</div>
+  <div class="tab" onclick="switchTab('zakupka')">🛒 Закупка</div>
+  <div class="tab" onclick="switchTab('history')">📜 История</div>
+  <div class="tab" onclick="switchTab('settings')">⚙️ Настройки</div>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════ TAB 1: ЗАЯВКА ═══════════ -->
+  <div class="section active" id="sec-zayavka">
+
+    <div class="card">
+      <div class="card-title"><span>📋</span> Новая заявка на закуп</div>
+      <div class="zav-number" id="zav-number">ЗАВ-006</div>
+
+      <div class="field">
+        <label>Категория</label>
+        <select id="z-category">
+          <option value="">— выбери —</option>
+          <option>Расходники</option>
+          <option>Металл</option>
+          <option>Газ</option>
+          <option>Стройматериалы</option>
+          <option>Прочее</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Что нужно</label>
+        <input type="text" id="z-item" placeholder="Электроды Э46, уголок 50х50, газ CO₂...">
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Количество</label>
+          <input type="number" id="z-qty" placeholder="10" min="1">
+        </div>
+        <div class="field">
+          <label>Единица</label>
+          <select id="z-unit">
+            <option>шт</option>
+            <option>кг</option>
+            <option>м</option>
+            <option>пачка</option>
+            <option>баллон</option>
+            <option>мешок</option>
+            <option>л</option>
+            <option>рулон</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Предпочтительный поставщик</label>
+        <select id="z-supplier">
+          <option value="">— любой —</option>
+          <option>Метиз комплект</option>
+          <option>ООО СварМаркет Казань</option>
+          <option>Металлторг-Казань</option>
+          <option>ООО ГазТех</option>
+          <option>ООО СтройМат Казань</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Статус</label>
+        <div class="status-row">
+          <div class="status-btn selected-new" onclick="selectStatus(this,'new')">Новая</div>
+          <div class="status-btn" onclick="selectStatus(this,'process')">В работе</div>
+          <div class="status-btn" onclick="selectStatus(this,'done')">Куплено</div>
+        </div>
+        <input type="hidden" id="z-status" value="Новая">
+      </div>
+
+      <div class="field">
+        <label>Примечание</label>
+        <textarea id="z-note" placeholder="Срочно, для объекта на Московской..."></textarea>
+      </div>
+
+      <button class="btn-submit" onclick="submitZayavka()">Отправить заявку →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB 2: ЗАКУПКА (ФАКТ) ═══════════ -->
+  <div class="section" id="sec-zakupka">
+    <div class="card">
+      <div class="card-title"><span>🛒</span> Факт закупки</div>
+
+      <div class="field">
+        <label>№ заявки (если есть)</label>
+        <input type="text" id="f-zav" placeholder="ЗАВ-006">
+      </div>
+
+      <div class="field">
+        <label>Категория</label>
+        <select id="f-category">
+          <option value="">— выбери —</option>
+          <option>Расходники</option>
+          <option>Металл</option>
+          <option>Газ</option>
+          <option>Стройматериалы</option>
+          <option>Прочее</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Что купили</label>
+        <input type="text" id="f-item" placeholder="Электроды Э46 (пачка 5 кг)">
+      </div>
+
+      <div class="row3">
+        <div class="field">
+          <label>Кол-во</label>
+          <input type="number" id="f-qty" placeholder="10" min="1" oninput="calcSum()">
+        </div>
+        <div class="field">
+          <label>Ед.</label>
+          <select id="f-unit" style="padding:10px 6px">
+            <option>шт</option><option>кг</option><option>м</option>
+            <option>пачка</option><option>баллон</option><option>мешок</option>
+            <option>л</option><option>рулон</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Цена / ед.</label>
+          <input type="number" id="f-price" placeholder="490" min="0" oninput="calcSum()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Сумма</label>
+        <input type="text" id="f-sum" placeholder="— считается автоматически —" readonly
+               style="background:#f9f7f2; font-weight:700; color:#185FA5;">
+      </div>
+
+      <div class="field">
+        <label>Поставщик</label>
+        <select id="f-supplier">
+          <option value="">— выбери —</option>
+          <option>Метиз комплект</option>
+          <option>ООО СварМаркет Казань</option>
+          <option>Металлторг-Казань</option>
+          <option>ООО ГазТех</option>
+          <option>ООО СтройМат Казань</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Способ оплаты</label>
+        <select id="f-payment">
+          <option>Наличные</option>
+          <option>Карта</option>
+          <option>Расчётный счёт</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Примечание</label>
+        <textarea id="f-note" placeholder="Доставка, накладная №..."></textarea>
+      </div>
+
+      <button class="btn-submit" onclick="submitZakupka()">Записать закупку →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ TAB 3: ИСТОРИЯ ═══════════ -->
+  <div class="section" id="sec-history">
+    <div id="history-list"></div>
+  </div>
+
+  <!-- ═══════════ TAB 4: НАСТРОЙКИ ═══════════ -->
+  <div class="section" id="sec-settings">
+
+    <div class="webhook-section">
+      <div class="card-title" style="color:#F5A623; margin-bottom:12px;">
+        <span>🔗</span> Make Webhook URL
+      </div>
+      <div class="field">
+        <label>URL для заявок</label>
+        <input type="text" id="wh-zayavka" placeholder="https://hook.eu2.make.com/xxxxxxxx"
+               oninput="saveWebhooks()">
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>URL для закупок (факт)</label>
+        <input type="text" id="wh-zakupka" placeholder="https://hook.eu2.make.com/xxxxxxxx"
+               oninput="saveWebhooks()">
+      </div>
+      <div class="webhook-hint">
+        Вставь сюда webhook URL из Make.com.<br>
+        Данные полетят прямо в твою Google таблицу.<br>
+        <a href="https://make.com" target="_blank">→ Открыть Make.com</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚙️</span> Общие</div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Автонумерация заявок</div>
+          <div class="setting-sub">ЗАВ-001, ЗАВ-002...</div>
+        </div>
+        <div class="toggle on" id="tog-autonumber" onclick="toggleSetting(this)"></div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Сохранять историю</div>
+          <div class="setting-sub">Локально на устройстве</div>
+        </div>
+        <div class="toggle on" id="tog-history" onclick="toggleSetting(this)"></div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Автосчёт суммы</div>
+          <div class="setting-sub">Кол-во × цена</div>
+        </div>
+        <div class="toggle on" id="tog-autosum" onclick="toggleSetting(this)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🗑</span> Данные</div>
+      <button class="btn-submit" style="background:#FCEBEB; color:#A32D2D; font-size:13px; padding:10px;"
+              onclick="clearHistory()">Очистить историю</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ───────────────────────────────────────
+let currentTab = 'zayavka';
+let selectedStatus = 'Новая';
+let history_data = JSON.parse(localStorage.getItem('ts_history') || '[]');
+let zavCounter   = parseInt(localStorage.getItem('ts_zav_counter') || '6');
+let webhooks     = JSON.parse(localStorage.getItem('ts_webhooks') || '{}');
+
+// ── INIT ────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  updateZavNumber();
+  loadWebhooks();
+  renderHistory();
+});
+
+// ── TABS ────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const ids = ['zayavka','zakupka','history','settings'];
+    t.classList.toggle('active', ids[i] === tab);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  if (tab === 'history') renderHistory();
+}
+
+// ── STATUS ──────────────────────────────────────
+function selectStatus(el, type) {
+  document.querySelectorAll('.status-btn').forEach(b => {
+    b.className = 'status-btn';
+  });
+  el.classList.add('selected-' + type);
+  const map = {new:'Новая', process:'В работе', done:'Куплено'};
+  selectedStatus = map[type];
+  document.getElementById('z-status').value = selectedStatus;
+}
+
+// ── AUTONUMBER ──────────────────────────────────
+function updateZavNumber() {
+  const n = String(zavCounter).padStart(3, '0');
+  document.getElementById('zav-number').textContent = 'ЗАВ-' + n;
+}
+
+// ── CALC SUM ────────────────────────────────────
+function calcSum() {
+  const qty   = parseFloat(document.getElementById('f-qty').value)   || 0;
+  const price = parseFloat(document.getElementById('f-price').value) || 0;
+  const sum   = qty * price;
+  document.getElementById('f-sum').value = sum > 0
+    ? sum.toLocaleString('ru-RU') + ' ₽' : '';
+}
+
+// ── WEBHOOKS ────────────────────────────────────
+function saveWebhooks() {
+  webhooks.zayavka = document.getElementById('wh-zayavka').value.trim();
+  webhooks.zakupka = document.getElementById('wh-zakupka').value.trim();
+  localStorage.setItem('ts_webhooks', JSON.stringify(webhooks));
+}
+function loadWebhooks() {
+  if (webhooks.zayavka) document.getElementById('wh-zayavka').value = webhooks.zayavka;
+  if (webhooks.zakupka) document.getElementById('wh-zakupka').value = webhooks.zakupka;
+}
+
+// ── SEND DATA ────────────────────────────────────
+async function sendToMake(url, data) {
+  if (!url) return { ok: false, reason: 'no_url' };
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return { ok: res.ok };
+  } catch(e) {
+    return { ok: false, reason: e.message };
+  }
+}
+
+// ── SUBMIT ЗАЯВКА ────────────────────────────────
+async function submitZayavka() {
+  const category = document.getElementById('z-category').value;
+  const item     = document.getElementById('z-item').value.trim();
+  const qty      = document.getElementById('z-qty').value;
+  const unit     = document.getElementById('z-unit').value;
+  const supplier = document.getElementById('z-supplier').value;
+  const note     = document.getElementById('z-note').value.trim();
+  const status   = selectedStatus;
+
+  if (!item) { showToast('Укажи что нужно купить', true); return; }
+  if (!qty)  { showToast('Укажи количество', true); return; }
+
+  const today = new Date().toLocaleDateString('ru-RU');
+  const zavNum = 'ЗАВ-' + String(zavCounter).padStart(3,'0');
+
+  const data = {
+    type: 'zayavka',
+    nomer: zavNum,
+    data: today,
+    category,
+    item,
+    qty: parseInt(qty),
+    unit,
+    supplier,
+    status,
+    note
+  };
+
+  const btn = document.querySelector('#sec-zayavka .btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Отправляю...';
+
+  const url = webhooks.zayavka;
+  const result = await sendToMake(url, data);
+
+  // Сохранить в историю
+  saveToHistory({ ...data, sum: null });
+
+  // Увеличить счётчик
+  zavCounter++;
+  localStorage.setItem('ts_zav_counter', zavCounter);
+  updateZavNumber();
+
+  // Сбросить форму
+  document.getElementById('z-category').value = '';
+  document.getElementById('z-item').value = '';
+  document.getElementById('z-qty').value = '';
+  document.getElementById('z-note').value = '';
+  document.getElementById('z-supplier').value = '';
+  selectStatus(document.querySelector('.status-btn'), 'new');
+
+  btn.disabled = false;
+  btn.textContent = 'Отправить заявку →';
+
+  if (!url) {
+    showToast('✅ Сохранено локально (настрой Make для отправки в таблицу)');
+  } else if (result.ok) {
+    showToast('✅ Заявка ' + zavNum + ' отправлена в таблицу!');
+  } else {
+    showToast('⚠️ Сохранено локально, проверь Make URL', true);
+  }
+}
+
+// ── SUBMIT ЗАКУПКА ────────────────────────────────
+async function submitZakupka() {
+  const zav      = document.getElementById('f-zav').value.trim();
+  const category = document.getElementById('f-category').value;
+  const item     = document.getElementById('f-item').value.trim();
+  const qty      = parseFloat(document.getElementById('f-qty').value) || 0;
+  const unit     = document.getElementById('f-unit').value;
+  const price    = parseFloat(document.getElementById('f-price').value) || 0;
+  const supplier = document.getElementById('f-supplier').value;
+  const payment  = document.getElementById('f-payment').value;
+  const note     = document.getElementById('f-note').value.trim();
+  const sum      = qty * price;
+
+  if (!item)     { showToast('Укажи что купили', true); return; }
+  if (!qty)      { showToast('Укажи количество', true); return; }
+  if (!supplier) { showToast('Выбери поставщика', true); return; }
+
+  const today = new Date().toLocaleDateString('ru-RU');
+
+  const data = {
+    type: 'zakupka',
+    nomer_zayavki: zav || '—',
+    data: today,
+    category,
+    item,
+    qty,
+    unit,
+    price,
+    sum,
+    supplier,
+    payment,
+    note
+  };
+
+  const btn = document.querySelector('#sec-zakupka .btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Отправляю...';
+
+  const url = webhooks.zakupka;
+  const result = await sendToMake(url, data);
+
+  saveToHistory({ ...data });
+
+  document.getElementById('f-zav').value = '';
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-item').value = '';
+  document.getElementById('f-qty').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-sum').value = '';
+  document.getElementById('f-supplier').value = '';
+  document.getElementById('f-note').value = '';
+
+  btn.disabled = false;
+  btn.textContent = 'Записать закупку →';
+
+  if (!url) {
+    showToast('✅ Сохранено локально (настрой Make для отправки в таблицу)');
+  } else if (result.ok) {
+    showToast('✅ Закупка записана в таблицу! Сумма: ' + sum.toLocaleString('ru-RU') + ' ₽');
+  } else {
+    showToast('⚠️ Сохранено локально, проверь Make URL', true);
+  }
+}
+
+// ── HISTORY ──────────────────────────────────────
+function saveToHistory(entry) {
+  history_data.unshift(entry);
+  if (history_data.length > 100) history_data.pop();
+  localStorage.setItem('ts_history', JSON.stringify(history_data));
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!history_data.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">📋</div>Записей пока нет.<br>Заполни заявку или закупку.</div>';
+    return;
+  }
+  el.innerHTML = history_data.map(e => {
+    const isZak = e.type === 'zakupka';
+    const badgeClass = e.status === 'Куплено' ? 'badge-done'
+                     : e.status === 'В работе' ? 'badge-process' : 'badge-new';
+    const statusBadge = e.status
+      ? `<span class="badge ${badgeClass}">${e.status}</span>` : '';
+    const sumStr = isZak && e.sum
+      ? `<div class="history-sum">${e.sum.toLocaleString('ru-RU')} ₽</div>` : '';
+    const supBadge = e.supplier
+      ? `<span class="badge badge-sup">${e.supplier}</span>` : '';
+    const typeLabel = isZak ? '🛒 Закупка' : '📋 Заявка';
+
+    return `<div class="history-item">
+      <div class="history-top">
+        <div>
+          <div class="history-name">${e.item}</div>
+          <div class="history-meta">${typeLabel} · ${e.data} · ${e.qty} ${e.unit}</div>
+        </div>
+        ${sumStr}
+      </div>
+      ${statusBadge} ${supBadge}
+    </div>`;
+  }).join('');
+}
+
+function clearHistory() {
+  if (!confirm('Очистить всю историю?')) return;
+  history_data = [];
+  localStorage.setItem('ts_history', '[]');
+  renderHistory();
+  showToast('История очищена');
+}
+
+// ── TOGGLE ──────────────────────────────────────
+function toggleSetting(el) {
+  el.classList.toggle('on');
+}
+
+// ── TOAST ───────────────────────────────────────
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
